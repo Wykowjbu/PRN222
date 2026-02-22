@@ -1,0 +1,109 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using TravelManagementApp.Models;
+
+namespace TravelManagementApp.Data;
+
+public partial class TravelCenterDbContext : DbContext
+{
+    public TravelCenterDbContext(DbContextOptions<TravelCenterDbContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<Booking> Bookings { get; set; }
+
+    public virtual DbSet<Customer> Customers { get; set; }
+
+    public virtual DbSet<Trip> Trips { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Booking>(entity =>
+        {
+            entity.HasKey(e => e.Bookingid).HasName("booking_pkey");
+
+            entity.ToTable("booking");
+
+            entity.Property(e => e.Bookingid)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("bookingid");
+            entity.Property(e => e.Bookingdate)
+                .HasDefaultValueSql("CURRENT_DATE")
+                .HasColumnName("bookingdate");
+            entity.Property(e => e.Customerid).HasColumnName("customerid");
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasColumnName("status");
+            entity.Property(e => e.Tripid).HasColumnName("tripid");
+
+            entity.HasOne(d => d.Customer).WithMany(p => p.Bookings)
+                .HasForeignKey(d => d.Customerid)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_booking_customer");
+
+            entity.HasOne(d => d.Trip).WithMany(p => p.Bookings)
+                .HasForeignKey(d => d.Tripid)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_booking_trip");
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(e => e.Customerid).HasName("customer_pkey");
+
+            entity.ToTable("customer");
+
+            entity.HasIndex(e => e.Code, "customer_code_key").IsUnique();
+
+            entity.HasIndex(e => e.Email, "customer_email_key").IsUnique();
+
+            entity.Property(e => e.Customerid)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("customerid");
+            entity.Property(e => e.Age).HasColumnName("age");
+            entity.Property(e => e.Code)
+                .HasMaxLength(30)
+                .HasColumnName("code");
+            entity.Property(e => e.Email)
+                .HasMaxLength(200)
+                .HasColumnName("email");
+            entity.Property(e => e.Fullname)
+                .HasMaxLength(150)
+                .HasColumnName("fullname");
+            entity.Property(e => e.Password)
+                .HasMaxLength(100)
+                .HasColumnName("password");
+        });
+
+        modelBuilder.Entity<Trip>(entity =>
+        {
+            entity.HasKey(e => e.Tripid).HasName("trip_pkey");
+
+            entity.ToTable("trip");
+
+            entity.HasIndex(e => e.Code, "trip_code_key").IsUnique();
+
+            entity.Property(e => e.Tripid)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("tripid");
+            entity.Property(e => e.Code)
+                .HasMaxLength(30)
+                .HasColumnName("code");
+            entity.Property(e => e.Destination)
+                .HasMaxLength(200)
+                .HasColumnName("destination");
+            entity.Property(e => e.Price)
+                .HasPrecision(12, 2)
+                .HasColumnName("price");
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasColumnName("status");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}

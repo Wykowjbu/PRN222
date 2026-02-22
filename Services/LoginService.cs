@@ -1,0 +1,47 @@
+﻿using TravelManagementApp.Models;
+using TravelManagementApp.Repositories;
+
+namespace TravelManagementApp.Services
+{
+    public class LoginService : ILoginService
+    {
+        private readonly ILoginRepository _loginRepository;
+        public LoginService(ILoginRepository loginRepository)
+        {
+            _loginRepository = loginRepository;
+        }
+        
+        public bool ValidateUser(string code, string password)
+        {
+            if (code == null || password == null)
+            {
+                return false;
+            }
+
+            var customer = _loginRepository.GetCustomer(code);
+            if (customer != null)
+            {
+                if (customer.Password == password)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public Customer? AuthenticateUser(string code, string password)
+        {
+            if (code == null || password == null)
+            {
+                return null;
+            }
+
+            var customer = _loginRepository.GetCustomer(code);
+            if (customer != null && customer.Password == password)
+            {
+                return customer;
+            }
+            return null;
+        }
+    }
+}

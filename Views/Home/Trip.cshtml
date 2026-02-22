@@ -1,0 +1,21 @@
+﻿@model IEnumerable<TripDTO>
+@{
+	Layout = "_Layout";
+	ViewData["Title"] = "Trip Details";
+}
+
+<h2>Danh sách chuyến đi</h2>
+
+<div style="border:1px solid #ccc; padding:15px; border-radius:8px;">
+    @foreach (var trip in Model)
+    {
+        <div style="margin-bottom:10px; padding:10px; border-bottom:1px solid #ddd;">
+            <strong>@trip.Code</strong> |
+            @trip.Destination |
+            @trip.Price USD |
+            <span style="color:@(trip.Status == "Available" ? "green" : "red")">
+                @trip.Status
+            </span>
+        </div>
+    }
+</div>

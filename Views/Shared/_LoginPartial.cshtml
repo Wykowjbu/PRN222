@@ -1,0 +1,26 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="navbar-text me-3">
+        <i class="bi bi-person-circle"></i>
+        <span class="fw-bold">@User.Identity.Name</span>
+        @if (User.IsInRole("Admin"))
+        {
+            <span class="badge bg-danger ms-2">Admin</span>
+        }
+        else
+        {
+            <span class="badge bg-primary ms-2">Customer</span>
+        }
+    </div>
+    <form asp-controller="Login" asp-action="Logout" method="post" class="d-inline">
+        <button type="submit" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </button>
+    </form>
+}
+else
+{
+    <a asp-controller="Login" asp-action="Login" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-box-arrow-in-right"></i> Login
+    </a>
+}

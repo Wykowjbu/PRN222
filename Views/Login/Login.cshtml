@@ -1,0 +1,25 @@
+﻿
+@model LoginDTO
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Login Page";
+}
+
+
+
+<div>
+    <h2>Login Form</h2>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <form method="post" >
+        <div class="form-group">
+            <label for="code">Code</label>
+            <input type="text" asp-for="Code" required />
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" asp-for="Password" required />
+        </div>
+        <div></div>
+		<button type="submit" class="btn btn-primary">Login</button>
+    </form>
+</div>
