@@ -1,53 +1,202 @@
 ﻿@model IEnumerable<TravelManagementApp.Models.Booking>
+@{
+    ViewData["Title"] = "Bookings";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-calendar-check-fill"></i></div>
+        @(isAdmin ? "Quản lý Bookings" : "Bookings của tôi")
+    </h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Đặt chỗ mới
+    </a>
+</div>
 
 @{
-    ViewData["Title"] = "Index";
+    var customers = ViewBag.Customers as List<TravelManagementApp.Models.Customer>;
+    var trips = ViewBag.Trips as List<TravelManagementApp.Models.Trip>;
+    var customerFilter = ViewBag.CustomerFilter as int?;
+    var dateFrom = ViewBag.DateFrom as DateOnly?;
+    var dateTo = ViewBag.DateTo as DateOnly?;
+    var tripFilter = ViewBag.TripFilter as int?;
+    var statusFilter = ViewBag.StatusFilter as string;
+    bool hasAnyFilter = customerFilter.HasValue || dateFrom.HasValue || dateTo.HasValue || tripFilter.HasValue || !string.IsNullOrEmpty(statusFilter);
 }
 
-<h1>Index</h1>
+<!-- Filter Bar -->
+<div class="card mb-3" style="border:1px solid var(--border-color);background:var(--bg-card);">
+    <div class="card-body" style="padding:1rem 1.25rem;">
+        <form method="get" asp-action="Index">
+            <div class="d-flex align-items-center gap-2 mb-2" style="font-size:.85rem;font-weight:600;color:var(--text-muted);">
+                <i class="bi bi-funnel-fill"></i> Bộ lọc
+            </div>
+            <div class="row g-2 align-items-end">
+                @if (isAdmin && customers != null)
+                {
+                    <div class="col-md-3 col-sm-6">
+                        <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--text-muted);">
+                            <i class="bi bi-person me-1"></i>Khách hàng
+                        </label>
+                        <select name="customerId" class="form-select form-select-sm">
+                            <option value="">-- Tất cả --</option>
+                            @foreach (var c in customers)
+                            {
+                                <option value="@c.Customerid" selected="@(customerFilter == c.Customerid)">@c.Fullname</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="col-md-2 col-sm-6">
+                    <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--text-muted);">
+                        <i class="bi bi-calendar3 me-1"></i>Từ ngày
+                    </label>
+                    <input type="date" name="dateFrom" class="form-control form-control-sm"
+                           value="@(dateFrom?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-2 col-sm-6">
+                    <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--text-muted);">
+                        <i class="bi bi-calendar3 me-1"></i>Đến ngày
+                    </label>
+                    <input type="date" name="dateTo" class="form-control form-control-sm"
+                           value="@(dateTo?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="@(isAdmin ? "col-md-2" : "col-md-3") col-sm-6">
+                    <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--text-muted);">
+                        <i class="bi bi-geo-alt me-1"></i>Chuyến đi
+                    </label>
+                    <select name="tripId" class="form-select form-select-sm">
+                        <option value="">-- Tất cả --</option>
+                        @if (trips != null)
+                        {
+                            @foreach (var t in trips)
+                            {
+                                <option value="@t.Tripid" selected="@(tripFilter == t.Tripid)">@t.Destination</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 col-sm-6">
+                    <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--text-muted);">
+                        <i class="bi bi-flag me-1"></i>Trạng thái
+                    </label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">-- Tất cả --</option>
+                        <option value="Pending" selected="@(statusFilter == "Pending")">Pending</option>
+                        <option value="Confirmed" selected="@(statusFilter == "Confirmed")">Confirmed</option>
+                        <option value="Cancelled" selected="@(statusFilter == "Cancelled")">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search me-1"></i>Lọc
+                    </button>
+                    @if (hasAnyFilter)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-x-circle me-1"></i>Xóa lọc
+                        </a>
+                    }
+                </div>
+            </div>
+        </form>
+        <div class="mt-2" style="font-size:.83rem;color:var(--text-muted);">
+            <i class="bi bi-list-ul me-1"></i>@Model.Count() booking(s)
+        </div>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Bookingdate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Customer)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Trip)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Bookingdate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Customer.Customerid)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Trip.Tripid)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Bookingid">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Bookingid">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Bookingid">Delete</a>
-            </td>
-        </tr>
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <h5>Không có booking nào</h5>
+                <p class="text-muted">@(hasAnyFilter ? "Không tìm thấy booking nào phù hợp với bộ lọc." : "Bạn chưa có booking nào.")</p>
+                <a asp-action="Create" class="btn btn-primary mt-2">
+                    <i class="bi bi-plus-circle"></i> Đặt chỗ ngay
+                </a>
+            </div>
+        </div>
+    </div>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="card p-0">
+        <div class="card-body p-0">
+            <table class="table-custom w-100">
+                <thead>
+                    <tr>
+                        <th>#ID</th>
+                        @if (isAdmin) { <th>Khách hàng</th> }
+                        <th>Chuyến đi</th>
+                        <th>Ngày đặt</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var badgeClass = item.Status == "Confirmed" ? "badge-confirmed"
+                            : item.Status == "Cancelled" ? "badge-cancelled" : "badge-pending";
+                        var badgeIcon = item.Status == "Confirmed" ? "bi-check-circle-fill"
+                            : item.Status == "Cancelled" ? "bi-x-circle-fill" : "bi-hourglass-split";
+
+                        <tr>
+                            <td><span style="font-family:monospace;font-weight:600;">#@item.Bookingid</span></td>
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-initials avatar-blue" style="width:32px;height:32px;font-size:.75rem;">
+                                            @(item.Customer?.Fullname?.Length > 0 ? item.Customer.Fullname[0].ToString().ToUpper() : "?")
+                                        </div>
+                                        <div>
+                                            <div style="font-weight:600;font-size:.88rem;">@(item.Customer?.Fullname ?? "N/A")</div>
+                                            <div style="font-size:.75rem;color:var(--text-muted);">@(item.Customer?.Email ?? "")</div>
+                                        </div>
+                                    </div>
+                                </td>
+                            }
+                            <td>
+                                <div style="font-weight:600;font-size:.88rem;">@(item.Trip?.Destination ?? "N/A")</div>
+                                <div style="font-size:.75rem;color:var(--text-muted);font-family:monospace;">@(item.Trip?.Code ?? "")</div>
+                            </td>
+                            <td>
+                                <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                @item.Bookingdate.ToString("dd/MM/yyyy")
+                            </td>
+                            <td>
+                                <span class="badge-status @badgeClass">
+                                    <i class="bi @badgeIcon"></i> @item.Status
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a asp-action="Details" asp-route-id="@item.Bookingid"
+                                       class="btn btn-sm btn-outline-secondary btn-icon" title="Chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Bookingid"
+                                           class="btn btn-sm btn-warning btn-icon" title="Sửa">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Bookingid"
+                                           class="btn btn-sm btn-danger btn-icon" title="Xóa">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

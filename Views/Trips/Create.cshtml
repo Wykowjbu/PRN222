@@ -1,46 +1,64 @@
 ﻿@model TravelManagementApp.Models.Trip
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Tạo Trip mới";
 }
 
-<h1>Create</h1>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-plus-circle-fill"></i></div>
+        Tạo Trip mới
+    </h1>
+    <a asp-action="Index" class="back-link">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>
 
-<h4>Trip</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+<div class="form-card">
+    <div class="form-card-header">
+        <h4><i class="bi bi-geo-alt-fill"></i> Thông tin chuyến đi</h4>
+    </div>
+    <div class="form-card-body">
         <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Code" class="control-label"></label>
-                <input asp-for="Code" class="form-control" />
-                <span asp-validation-for="Code" class="text-danger"></span>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-upc-scan"></i> Mã Trip</label>
+                <input asp-for="Code" class="form-control" placeholder="VD: TRIP-001" />
+                <span asp-validation-for="Code" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Destination" class="control-label"></label>
-                <input asp-for="Destination" class="form-control" />
-                <span asp-validation-for="Destination" class="text-danger"></span>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-map-fill"></i> Điểm đến</label>
+                <input asp-for="Destination" class="form-control" placeholder="VD: Đà Nẵng, Việt Nam" />
+                <span asp-validation-for="Destination" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-currency-dollar"></i> Giá ($)</label>
+                <input asp-for="Price" type="number" step="0.01" min="0" class="form-control" placeholder="VD: 299.99" />
+                <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-toggle-on"></i> Trạng thái</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="">-- Chọn trạng thái --</option>
+                    <option value="Active">✅ Active</option>
+                    <option value="Inactive">❌ Inactive</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-check-circle"></i> Tạo Trip
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x"></i> Hủy
+                </a>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

@@ -1,42 +1,90 @@
 ﻿@model TravelManagementApp.Models.Booking
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết Booking";
+    var badgeClass = Model.Status == "Confirmed" ? "badge-confirmed"
+        : Model.Status == "Cancelled" ? "badge-cancelled" : "badge-pending";
+    var badgeIcon = Model.Status == "Confirmed" ? "bi-check-circle-fill"
+        : Model.Status == "Cancelled" ? "bi-x-circle-fill" : "bi-hourglass-split";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>Booking</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Bookingdate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Bookingdate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Customer)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Customer.Customerid)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Trip)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Trip.Tripid)
-        </dd>
-    </dl>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-info-circle-fill"></i></div>
+        Chi tiết Booking #@Model.Bookingid
+    </h1>
+    <a asp-action="Index" class="back-link">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Bookingid">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div style="max-width:640px;margin:0 auto;">
+    <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <span><i class="bi bi-calendar-check-fill me-2"></i>Thông tin đặt chỗ</span>
+            <span class="badge-status @badgeClass">
+                <i class="bi @badgeIcon"></i> @Model.Status
+            </span>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted mb-3">Booking ID</dt>
+                <dd class="col-sm-8 mb-3">
+                    <span style="font-family:monospace;font-size:1rem;font-weight:700;">#@Model.Bookingid</span>
+                </dd>
+
+                <dt class="col-sm-4 text-muted mb-3">Khách hàng</dt>
+                <dd class="col-sm-8 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="avatar-initials avatar-blue" style="width:36px;height:36px;">
+                            @(Model.Customer?.Fullname?.Length > 0 ? Model.Customer.Fullname[0].ToString().ToUpper() : "?")
+                        </div>
+                        <div>
+                            <div style="font-weight:600;">@(Model.Customer?.Fullname ?? "N/A")</div>
+                            <div style="font-size:.8rem;color:var(--text-muted);">@(Model.Customer?.Email ?? "")</div>
+                        </div>
+                    </div>
+                </dd>
+
+                <dt class="col-sm-4 text-muted mb-3">Chuyến đi</dt>
+                <dd class="col-sm-8 mb-3">
+                    <div style="font-weight:600;">@(Model.Trip?.Destination ?? "N/A")</div>
+                    <div class="trip-code mt-1" style="display:inline-block;">@(Model.Trip?.Code ?? "")</div>
+                </dd>
+
+                <dt class="col-sm-4 text-muted mb-3">Giá trip</dt>
+                <dd class="col-sm-8 mb-3">
+                    <span class="trip-price">$@(Model.Trip?.Price.ToString("N2") ?? "N/A")</span>
+                </dd>
+
+                <dt class="col-sm-4 text-muted mb-3">Ngày đặt</dt>
+                <dd class="col-sm-8 mb-3">
+                    <i class="bi bi-calendar3 me-1 text-muted"></i>
+                    @Model.Bookingdate.ToString("dddd, dd/MM/yyyy")
+                </dd>
+
+                <dt class="col-sm-4 text-muted mb-3">Trạng thái</dt>
+                <dd class="col-sm-8 mb-3">
+                    <span class="badge-status @badgeClass">
+                        <i class="bi @badgeIcon"></i> @Model.Status
+                    </span>
+                </dd>
+            </dl>
+
+            <hr />
+            <div class="d-flex gap-2 flex-wrap">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Bookingid" class="btn btn-warning">
+                        <i class="bi bi-pencil-fill"></i> Chỉnh sửa
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Bookingid" class="btn btn-danger">
+                        <i class="bi bi-trash3-fill"></i> Xóa
+                    </a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
 </div>

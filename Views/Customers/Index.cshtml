@@ -1,59 +1,102 @@
 ﻿@model IEnumerable<TravelManagementApp.Models.Customer>
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Khách hàng";
+    var avatarColors = new[] { "avatar-blue", "avatar-green", "avatar-orange", "avatar-purple" };
+    int i = 0;
 }
 
-<h1>Index</h1>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-people-fill"></i></div>
+        Quản lý Khách hàng
+    </h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus-fill"></i> Thêm khách hàng
+    </a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Code)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Fullname)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Age)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Password)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Code)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Fullname)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Age)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Password)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Customerid">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Customerid">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Customerid">Delete</a>
-            </td>
-        </tr>
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <h5>Chưa có khách hàng nào</h5>
+                <a asp-action="Create" class="btn btn-primary mt-2">
+                    <i class="bi bi-person-plus-fill"></i> Thêm khách hàng đầu tiên
+                </a>
+            </div>
+        </div>
+    </div>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="card p-0">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <span><i class="bi bi-table me-2"></i>Danh sách khách hàng</span>
+            <span style="font-size:.83rem;color:var(--text-muted);">Tổng: @Model.Count() người</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table-custom w-100">
+                <thead>
+                    <tr>
+                        <th>Khách hàng</th>
+                        <th>Mã</th>
+                        <th>Email</th>
+                        <th>Tuổi</th>
+                        <th>Số booking</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var av = avatarColors[i++ % avatarColors.Length];
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-initials @av">
+                                        @(item.Fullname?.Length > 0 ? item.Fullname[0].ToString().ToUpper() : "?")
+                                    </div>
+                                    <div>
+                                        <div style="font-weight:600;font-size:.9rem;">@item.Fullname</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="trip-code">@item.Code</span></td>
+                            <td style="color:var(--text-muted);font-size:.88rem;">
+                                @if (!string.IsNullOrEmpty(item.Email))
+                                {
+                                    <i class="bi bi-envelope me-1"></i>@item.Email
+                                }
+                                else { <span>—</span> }
+                            </td>
+                            <td>@(item.Age.HasValue ? item.Age + " tuổi" : "—")</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-calendar-check me-1"></i>@item.Bookings.Count
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a asp-action="Details" asp-route-id="@item.Customerid"
+                                       class="btn btn-sm btn-outline-secondary btn-icon" title="Chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Customerid"
+                                       class="btn btn-sm btn-warning btn-icon" title="Sửa">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Customerid"
+                                       class="btn btn-sm btn-danger btn-icon" title="Xóa">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,39 +1,92 @@
 ﻿@model TravelManagementApp.Models.Booking
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Đặt chỗ mới";
+    bool isCustomer = ViewData["IsCustomer"] as bool? ?? false;
 }
 
-<h1>Create</h1>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-calendar-plus-fill"></i></div>
+        Đặt chỗ mới
+    </h1>
+    <a asp-action="Index" class="back-link">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>
 
-<h4>Booking</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+<div class="form-card">
+    <div class="form-card-header">
+        <h4><i class="bi bi-calendar-check-fill"></i> Thông tin đặt chỗ</h4>
+    </div>
+    <div class="form-card-body">
         <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Tripid" class="control-label"></label>
-                <select asp-for="Tripid" class ="form-control" asp-items="ViewBag.Tripid"></select>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <!-- Customer Field -->
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-person-fill"></i> Khách hàng</label>
+                @if (isCustomer)
+                {
+                    <input type="text" class="form-control" value="@ViewData["CustomerName"]" readonly
+                           style="background:#f1f5f9;cursor:not-allowed;" />
+                    <input type="hidden" asp-for="Customerid" value="@ViewData["Customerid"]" />
+                }
+                else
+                {
+                    <select asp-for="Customerid" class="form-select"
+                            asp-items="@(ViewData["Customerid"] as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)">
+                        <option value="">-- Chọn khách hàng --</option>
+                    </select>
+                    <span asp-validation-for="Customerid" class="text-danger small mt-1 d-block"></span>
+                }
             </div>
-            <div class="form-group">
-                <label asp-for="Customerid" class="control-label"></label>
-                <select asp-for="Customerid" class ="form-control" asp-items="ViewBag.Customerid"></select>
+
+            <!-- Trip Field -->
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-map-fill"></i> Chuyến đi</label>
+                <select asp-for="Tripid" class="form-select"
+                        asp-items="@(ViewData["Tripid"] as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)">
+                    <option value="">-- Chọn chuyến đi --</option>
+                </select>
+                <span asp-validation-for="Tripid" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
+
+            <!-- Status Field -->
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-toggle-on"></i> Trạng thái</label>
+                <select asp-for="Status" class="form-select">
+                    @if (isCustomer)
+                    {
+                        <option value="Pending" selected>⏳ Pending</option>
+                    }
+                    else
+                    {
+                        <option value="Pending">⏳ Pending</option>
+                        <option value="Confirmed">✅ Confirmed</option>
+                        <option value="Cancelled">❌ Cancelled</option>
+                    }
+                </select>
+                <span asp-validation-for="Status" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <!-- Booking Date Info -->
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-calendar3"></i> Ngày đặt</label>
+                <div class="form-control" style="background:#f1f5f9;cursor:not-allowed;color:var(--text-muted);">
+                    <i class="bi bi-info-circle me-2"></i>Tự động đặt là hôm nay: @DateTime.Today.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-check-circle"></i> Xác nhận đặt chỗ
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x"></i> Hủy
+                </a>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

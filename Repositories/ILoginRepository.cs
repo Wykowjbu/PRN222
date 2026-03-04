@@ -4,6 +4,6 @@ namespace TravelManagementApp.Repositories
 {
     public interface ILoginRepository 
     {
-        Customer GetCustomer(string code);
+        Customer? GetCustomer(string code);
     }
 }

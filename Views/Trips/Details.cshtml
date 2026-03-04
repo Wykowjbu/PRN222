@@ -1,42 +1,89 @@
 ﻿@model TravelManagementApp.Models.Trip
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Chi tiết Trip";
+    var statusClass = Model.Status == "Active" ? "badge-active" : "badge-inactive";
+    var statusIcon  = Model.Status == "Active" ? "bi-check-circle-fill" : "bi-x-circle-fill";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>Trip</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Code)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Code)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Destination)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Destination)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Price)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-    </dl>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-info-circle-fill"></i></div>
+        Chi tiết Trip
+    </h1>
+    <a asp-action="Index" class="back-link">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Tripid">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card h-100">
+            <div class="card-body text-center py-5"
+                 style="background:linear-gradient(135deg,#1a56db,#06b6d4);border-radius:var(--radius);">
+                <div style="font-size:6rem;">🗺️</div>
+                <h3 class="text-white fw-800 mt-3">@Model.Destination</h3>
+                <div class="trip-code text-white-50 d-inline-block mt-1">@Model.Code</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-geo-alt-fill me-2"></i>Thông tin chuyến đi
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted mb-3">Mã Trip</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <span class="trip-code">@Model.Code</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted mb-3">Điểm đến</dt>
+                    <dd class="col-sm-8 mb-3 fw-600">@Model.Destination</dd>
+
+                    <dt class="col-sm-4 text-muted mb-3">Giá</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <span class="trip-price">$@Model.Price.ToString("N2")</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted mb-3">Trạng thái</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <span class="badge-status @statusClass">
+                            <i class="bi @statusIcon"></i> @Model.Status
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted mb-3">Số lượng đặt</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <span class="badge bg-light text-dark border">
+                            <i class="bi bi-calendar-check me-1"></i>@Model.Bookings.Count booking(s)
+                        </span>
+                    </dd>
+                </dl>
+
+                <hr />
+                <div class="d-flex gap-2 flex-wrap">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Tripid" class="btn btn-warning">
+                            <i class="bi bi-pencil-fill"></i> Chỉnh sửa
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Tripid" class="btn btn-danger">
+                            <i class="bi bi-trash3-fill"></i> Xóa
+                        </a>
+                    }
+                    @if (!User.IsInRole("Admin") && Model.Status == "Active")
+                    {
+                        <a asp-controller="Bookings" asp-action="Create" asp-route-tripId="@Model.Tripid"
+                           class="btn btn-primary">
+                            <i class="bi bi-calendar-plus"></i> Đặt ngay
+                        </a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

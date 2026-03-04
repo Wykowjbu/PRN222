@@ -21,26 +21,25 @@ namespace TravelManagementApp.Controllers
             _tripService = tripService;
         }
 
-        // GET: Trips - Cả Admin và Customer đều xem được
-        public async Task<IActionResult> Index()
+        // GET: Trips
+        public async Task<IActionResult> Index(string? status = null)
         {
             var trips = await _tripService.GetAllTripsAsync();
+
+            if (!string.IsNullOrEmpty(status))
+                trips = trips.Where(t => t.Status == status);
+
+            ViewBag.StatusFilter = status;
             return View(trips);
         }
 
-        // GET: Trips/Details/5 - Cả Admin và Customer đều xem được
+        // GET: Trips/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var trip = await _tripService.GetTripByIdAsync(id.Value);
-            if (trip == null)
-            {
-                return NotFound();
-            }
+            if (trip == null) return NotFound();
 
             return View(trip);
         }
@@ -53,8 +52,6 @@ namespace TravelManagementApp.Controllers
         }
 
         // POST: Trips/Create - Chỉ Admin
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = Policies.AdminOnly)]
@@ -72,48 +69,27 @@ namespace TravelManagementApp.Controllers
         [Authorize(Policy = Policies.AdminOnly)]
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
+            if (id == null) return NotFound();
             var trip = await _tripService.GetTripByIdAsync(id.Value);
-            if (trip == null)
-            {
-                return NotFound();
-            }
+            if (trip == null) return NotFound();
             return View(trip);
         }
 
         // POST: Trips/Edit/5 - Chỉ Admin
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = Policies.AdminOnly)]
         public async Task<IActionResult> Edit(int id, [Bind("Tripid,Code,Destination,Price,Status")] Trip trip)
         {
-            if (id != trip.Tripid)
-            {
-                return NotFound();
-            }
+            if (id != trip.Tripid) return NotFound();
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    await _tripService.UpdateTripAsync(trip);
-                }
+                try { await _tripService.UpdateTripAsync(trip); }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!await _tripService.TripExistsAsync(trip.Tripid))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!await _tripService.TripExistsAsync(trip.Tripid)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
@@ -124,17 +100,9 @@ namespace TravelManagementApp.Controllers
         [Authorize(Policy = Policies.AdminOnly)]
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
+            if (id == null) return NotFound();
             var trip = await _tripService.GetTripByIdAsync(id.Value);
-            if (trip == null)
-            {
-                return NotFound();
-            }
-
+            if (trip == null) return NotFound();
             return View(trip);
         }
 

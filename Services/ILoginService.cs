@@ -6,5 +6,6 @@ namespace TravelManagementApp.Services
     {
         bool ValidateUser(string code, string password);
         Customer? AuthenticateUser(string code, string password);
+        Task<Customer> RegisterAsync(Customer customer);
     }
 }

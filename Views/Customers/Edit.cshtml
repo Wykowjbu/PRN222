@@ -1,52 +1,72 @@
 ﻿@model TravelManagementApp.Models.Customer
-
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Chỉnh sửa khách hàng";
 }
 
-<h1>Edit</h1>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-pencil-fill"></i></div>
+        Chỉnh sửa khách hàng
+    </h1>
+    <a asp-action="Index" class="back-link">
+        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>
 
-<h4>Customer</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+<div class="form-card">
+    <div class="form-card-header">
+        <h4>
+            <div class="avatar-initials avatar-blue d-inline-flex me-2" style="width:30px;height:30px;font-size:.8rem;">
+                @(Model.Fullname?.Length > 0 ? Model.Fullname[0].ToString().ToUpper() : "?")
+            </div>
+            Cập nhật — @Model.Fullname
+        </h4>
+    </div>
+    <div class="form-card-body">
         <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <input type="hidden" asp-for="Customerid" />
-            <div class="form-group">
-                <label asp-for="Code" class="control-label"></label>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-upc-scan"></i> Mã tài khoản</label>
                 <input asp-for="Code" class="form-control" />
-                <span asp-validation-for="Code" class="text-danger"></span>
+                <span asp-validation-for="Code" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Fullname" class="control-label"></label>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-person"></i> Họ và tên</label>
                 <input asp-for="Fullname" class="form-control" />
-                <span asp-validation-for="Fullname" class="text-danger"></span>
+                <span asp-validation-for="Fullname" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-envelope"></i> Email</label>
+                <input asp-for="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Age" class="control-label"></label>
-                <input asp-for="Age" class="form-control" />
-                <span asp-validation-for="Age" class="text-danger"></span>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-calendar-date"></i> Tuổi</label>
+                <input asp-for="Age" type="number" min="1" max="120" class="form-control" />
+                <span asp-validation-for="Age" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Password" class="control-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
+
+            <div class="field-group">
+                <label class="form-label-custom"><i class="bi bi-lock-fill"></i> Mật khẩu</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-check-circle"></i> Lưu thay đổi
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x"></i> Hủy
+                </a>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

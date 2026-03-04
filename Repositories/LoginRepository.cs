@@ -12,7 +12,7 @@ namespace TravelManagementApp.Repositories
             _context = context;
         }
 
-        public Customer GetCustomer(string code)
+        public Customer? GetCustomer(string code)
         {
             var resutl= _context.Customers.FirstOrDefault(c => c.Code == code);
             return resutl;

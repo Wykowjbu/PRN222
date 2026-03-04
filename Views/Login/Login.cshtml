@@ -1,25 +1,111 @@
-﻿
-@model LoginDTO
+﻿@model TravelManagementApp.DTOs.LoginDTO
 @{
-    Layout = "_Layout";
-    ViewData["Title"] = "Login Page";
+    Layout = null;
+    ViewData["Title"] = "Login - Travel Center";
 }
-
-
-
-<div>
-    <h2>Login Form</h2>
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <form method="post" >
-        <div class="form-group">
-            <label for="code">Code</label>
-            <input type="text" asp-for="Code" required />
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body style="margin:0;padding:0;background:#f8fafc;">
+    <div class="login-wrapper">
+        <!-- Hero Side -->
+        <div class="login-hero d-none d-md-flex">
+            <div class="login-hero-icon">✈️</div>
+            <h1>Travel Center</h1>
+            <p>Khám phá thế giới với những chuyến hành trình đáng nhớ. Đặt chỗ dễ dàng, trải nghiệm tuyệt vời.</p>
+            <div class="login-features">
+                <div class="login-feature-item">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Bảo mật tuyệt đối</span>
+                </div>
+                <div class="login-feature-item">
+                    <i class="bi bi-globe2"></i>
+                    <span>Hàng trăm điểm đến hấp dẫn</span>
+                </div>
+                <div class="login-feature-item">
+                    <i class="bi bi-headset"></i>
+                    <span>Hỗ trợ 24/7</span>
+                </div>
+            </div>
         </div>
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" asp-for="Password" required />
+
+        <!-- Form Side -->
+        <div class="login-right">
+            <div class="login-card" style="max-width:420px;width:100%;">
+                <div class="login-card-header">
+                    <div style="font-size:2.2rem;margin-bottom:8px;">🌍</div>
+                    <h3>Chào mừng trở lại!</h3>
+                    <p>Đăng nhập để quản lý hành trình của bạn</p>
+                </div>
+                <div class="login-card-body">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger mb-4">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            <div asp-validation-summary="All"></div>
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Login" asp-controller="Login">
+                        <div class="field-group">
+                            <label class="form-label-custom" for="Code">
+                                <i class="bi bi-person"></i>Mã tài khoản (Code)
+                            </label>
+                            <input type="text" asp-for="Code" class="form-control"
+                                   placeholder="Nhập mã tài khoản..." required />
+                            <span asp-validation-for="Code" class="text-danger small"></span>
+                        </div>
+                        <div class="field-group">
+                            <label class="form-label-custom" for="Password">
+                                <i class="bi bi-lock"></i>Mật khẩu
+                            </label>
+                            <div class="position-relative">
+                                <input type="password" asp-for="Password" class="form-control pe-5"
+                                       placeholder="Nhập mật khẩu..." required id="passwordInput" />
+                                <button type="button" class="btn btn-sm position-absolute end-0 top-50 translate-middle-y me-2 p-1 border-0 bg-transparent text-muted"
+                                        onclick="togglePassword()">
+                                    <i class="bi bi-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-2" style="padding:12px !important;font-size:.95rem !important;">
+                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4" style="font-size:.88rem;">
+                        <span class="text-muted">Chưa có tài khoản?</span>
+                        <a asp-controller="Login" asp-action="Register" class="ms-1 fw-bold" style="color:#6366f1;text-decoration:none;">
+                            Đăng ký ngay <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div></div>
-		<button type="submit" class="btn btn-primary">Login</button>
-    </form>
-</div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePassword() {
+            var inp = document.getElementById('passwordInput');
+            var ico = document.getElementById('eyeIcon');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                ico.className = 'bi bi-eye-slash';
+            } else {
+                inp.type = 'password';
+                ico.className = 'bi bi-eye';
+            }
+        }
+    </script>
+</body>
+</html>

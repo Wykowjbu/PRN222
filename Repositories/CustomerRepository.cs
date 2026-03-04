@@ -55,5 +55,22 @@ namespace TravelManagementApp.Repositories
         {
             return await _context.Customers.AnyAsync(e => e.Customerid == id);
         }
+
+        public async Task<Customer?> GetByCodeAsync(string code)
+        {
+            return await _context.Customers
+                .FirstOrDefaultAsync(c => c.Code == code);
+        }
+
+        public async Task<Customer?> GetByEmailAsync(string email)
+        {
+            return await _context.Customers
+                .FirstOrDefaultAsync(c => c.Email == email);
+        }
+
+        public async Task<bool> CodeExistsAsync(string code)
+        {
+            return await _context.Customers.AnyAsync(c => c.Code == code);
+        }
     }
 }

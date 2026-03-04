@@ -1,53 +1,113 @@
 ﻿@model IEnumerable<TravelManagementApp.Models.Trip>
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Trips";
+    var statusFilter = Context.Request.Query["status"].ToString();
+    bool isAdmin = User.IsInRole("Admin");
 }
 
-<h1>Index</h1>
+<div class="page-header">
+    <h1 class="page-title">
+        <div class="title-icon"><i class="bi bi-geo-alt-fill"></i></div>
+        Quản lý Trips
+    </h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Tạo Trip mới
+        </a>
+    }
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Code)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Destination)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Price)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Code)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Destination)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Price)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Tripid">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Tripid">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Tripid">Delete</a>
-            </td>
-        </tr>
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <span style="font-size:.85rem;font-weight:600;color:var(--text-muted);">Lọc theo trạng thái:</span>
+    <a href="@Url.Action("Index")" class="btn filter-btn @(string.IsNullOrEmpty(statusFilter) ? "active" : "")">
+        <i class="bi bi-grid-3x3-gap"></i> Tất cả
+    </a>
+    <a href="@Url.Action("Index", new { status = "Active" })" class="btn filter-btn @(statusFilter == "Active" ? "active" : "")">
+        <i class="bi bi-check-circle-fill"></i> Active
+    </a>
+    <a href="@Url.Action("Index", new { status = "Inactive" })" class="btn filter-btn @(statusFilter == "Inactive" ? "active" : "")">
+        <i class="bi bi-x-circle-fill"></i> Inactive
+    </a>
+    <div class="ms-auto" style="font-size:.83rem;color:var(--text-muted);">
+        <i class="bi bi-layers me-1"></i>@Model.Count() trips
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-geo-alt"></i>
+                <h5>Không có trip nào</h5>
+                <p class="text-muted">@(isAdmin ? "Hãy tạo trip đầu tiên!" : "Hiện tại chưa có trip khả dụng.")</p>
+                @if (isAdmin)
+                {
+                    <a asp-action="Create" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-circle"></i> Tạo Trip mới
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
 }
-    </tbody>
-</table>
+else
+{
+    <!-- Trip Cards Grid -->
+    var colors = new[] { "linear-gradient(135deg,#1a56db,#06b6d4)", "linear-gradient(135deg,#f59e0b,#ef4444)", "linear-gradient(135deg,#10b981,#059669)", "linear-gradient(135deg,#8b5cf6,#ec4899)", "linear-gradient(135deg,#f97316,#fbbf24)" };
+    var emojis = new[] { "🏖️", "🗼", "🏔️", "🌴", "🏕️", "🌊", "🗽", "🎡" };
+    int i = 0;
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            var color = colors[i % colors.Length];
+            var emoji = emojis[i % emojis.Length];
+            i++;
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card trip-card h-100">
+                    <div class="trip-card-img" style="background:@color;">
+                        <div style="font-size:4rem;position:relative;z-index:1;">@emoji</div>
+                        @{
+                            var sc = item.Status == "Active" ? "badge-active" : "badge-inactive";
+                            var si = item.Status == "Active" ? "bi-check-circle-fill" : "bi-x-circle-fill";
+                        }
+                        <span class="badge-status @sc position-absolute top-0 end-0 m-2" style="z-index:2;">
+                            <i class="bi @si"></i> @item.Status
+                        </span>
+                    </div>
+                    <div class="trip-card-body card-body d-flex flex-column">
+                        <div class="trip-destination">@item.Destination</div>
+                        <div class="trip-code">@item.Code</div>
+                        <div class="trip-price mb-3">$@item.Price.ToString("N0")</div>
+                        <div class="mt-auto d-flex gap-2 flex-wrap">
+                            <a asp-action="Details" asp-route-id="@item.Tripid"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye"></i> Chi tiết
+                            </a>
+                            @if (!isAdmin && item.Status == "Active")
+                            {
+                                <a asp-controller="Bookings" asp-action="Create" asp-route-tripId="@item.Tripid"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-calendar-plus"></i> Book Now
+                                </a>
+                            }
+                            @if (isAdmin)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Tripid"
+                                   class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil-fill"></i> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Tripid"
+                                   class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

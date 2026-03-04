@@ -1,10 +1,138 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Welcome Banner -->
+<div class="dashboard-welcome">
+    <h2>👋 Xin chào, @User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value!</h2>
+    <p>Hệ thống quản lý Travel Center — Tổng quan hoạt động hôm nay</p>
 </div>
 
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card stat-blue p-4 h-100">
+            <div class="stat-number">@ViewBag.TotalTrips</div>
+            <div class="stat-label">Tổng Trips</div>
+            <div class="stat-icon">✈</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card stat-green p-4 h-100">
+            <div class="stat-number">@ViewBag.TotalCustomers</div>
+            <div class="stat-label">Khách hàng</div>
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card stat-orange p-4 h-100">
+            <div class="stat-number">@ViewBag.TotalBookings</div>
+            <div class="stat-label">Tổng Bookings</div>
+            <div class="stat-icon"><i class="bi bi-calendar-check-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card stat-purple p-4 h-100">
+            <div class="stat-number">@ViewBag.PendingBookings</div>
+            <div class="stat-label">Chờ xác nhận</div>
+            <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+</div>
 
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Thao tác nhanh</span>
+            </div>
+            <div class="card-body d-flex gap-3 flex-wrap">
+                <a asp-controller="Trips" asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Tạo Trip mới
+                </a>
+                <a asp-controller="Customers" asp-action="Create" class="btn btn-success">
+                    <i class="bi bi-person-plus"></i> Thêm khách hàng
+                </a>
+                <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-calendar-check"></i> Xem tất cả Bookings
+                </a>
+                <a asp-controller="Trips" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-geo-alt"></i> Quản lý Trips
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-clock-history me-2"></i>Bookings gần đây</span>
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            Xem tất cả <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="card-body p-0">
+        @{
+            var recentBookings = ViewBag.RecentBookings as IEnumerable<TravelManagementApp.Models.Booking>;
+        }
+        @if (recentBookings == null || !recentBookings.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-calendar-x"></i>
+                <h5>Chưa có booking nào</h5>
+                <p class="text-muted">Các booking mới sẽ hiển thị ở đây</p>
+            </div>
+        }
+        else
+        {
+            <table class="table-custom w-100">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Khách hàng (ID)</th>
+                        <th>Trip (ID)</th>
+                        <th>Ngày đặt</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in recentBookings)
+                    {
+                        <tr>
+                            <td><span style="font-family:monospace;font-size:.85rem;">#@b.Bookingid</span></td>
+                            <td>KH-@b.Customerid</td>
+                            <td>Trip-@b.Tripid</td>
+                            <td>@b.Bookingdate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @{
+                                    var badgeClass = b.Status == "Confirmed" ? "badge-confirmed"
+                                        : b.Status == "Cancelled" ? "badge-cancelled" : "badge-pending";
+                                    var badgeIcon = b.Status == "Confirmed" ? "bi-check-circle-fill"
+                                        : b.Status == "Cancelled" ? "bi-x-circle-fill" : "bi-hourglass-split";
+                                }
+                                <span class="badge-status @badgeClass">
+                                    <i class="bi @badgeIcon"></i> @b.Status
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a asp-controller="Bookings" asp-action="Details" asp-route-id="@b.Bookingid"
+                                       class="btn btn-sm btn-outline-secondary btn-icon" title="Chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-controller="Bookings" asp-action="Edit" asp-route-id="@b.Bookingid"
+                                       class="btn btn-sm btn-warning btn-icon" title="Sửa">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
